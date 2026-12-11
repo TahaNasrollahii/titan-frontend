@@ -19,7 +19,7 @@
 }
 
 .tuck :global(.rank-frame-ornament) {
-  top: 8px;
+  top: 9px;
 }
 
 /* 54px before scaling: just inside the ring's inner edge, between the ring and the ornament */

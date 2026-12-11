@@ -10,8 +10,9 @@ import { initials } from '@/lib/format';
 import { useApi } from '@/lib/hooks/useApi';
 import { getTierByScore } from '@/utils/ranks';
 
-import { Icon, Avatar } from './Icons';
+import { Icon } from './Icons';
 import { ProfileAvatar } from './ProfileAvatar';
+import { RankAvatar } from './RankAvatar';
 
 const RAIL_REFRESH_MS = 60_000;
 
@@ -59,16 +60,10 @@ export function Rail() {
 
               <div className="acct-menu">
                 <div className="acct-menu-head">
-                  <span className="av" style={{ position: 'relative', display: 'flex', width: 36, height: 36, borderRadius: '50%', overflow: 'hidden' }}>
-                    {user?.avatar ? (
-                      <img src={user.avatar} alt={user?.username || 'تصویر پروفایل کاربر'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : (
-                      <Avatar seed={user?.avatarSeed || 5} />
-                    )}
-                  </span>
+                  <RankAvatar user={user} size={38} uid="-rail-menu" tuckOrnament />
                   <div>
                     <b>{user?.username || user?.displayName || 'کاربر'}</b>
-                    <span>رنک: {getTierByScore(user?.points || 0).name}</span>
+                    <span>رنک: {getTierByScore(user?.points || 0).faName} ({getTierByScore(user?.points || 0).name})</span>
                   </div>
                 </div>
                 <Link href="/dashboard?tab=overview" className="menu-item">

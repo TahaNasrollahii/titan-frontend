@@ -9,7 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { KIND_LABELS, useSearchRows } from '@/lib/hooks/useSearch';
 
 import dynamic from 'next/dynamic';
-import { Avatar } from './Icons';
+import { RankAvatar } from './RankAvatar';
 
 const MobileSearch = dynamic(() => import('./MobileSearch').then(mod => mod.MobileSearch), {
   ssr: false,
@@ -168,13 +168,7 @@ export function Topbar() {
           aria-label={isAuthenticated ? 'حساب کاربری' : 'ورود یا ثبت‌نام'}
         >
           {isAuthenticated && user ? (
-            <span className="top-account-av">
-              {user.avatar ? (
-                <img src={user.avatar} alt={user.fullName || user.username || 'تصویر پروفایل کاربر'} />
-              ) : (
-                <Avatar seed={user.avatarSeed || 5} />
-              )}
-            </span>
+            <RankAvatar user={user} size={36} uid="-topbar" tuckOrnament />
           ) : (
             <img src="/icons/account.webp" alt="" aria-hidden="true" style={iconStyle} />
           )}

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useMounted, useOverlay } from '@/lib/hooks/useOverlay';
@@ -17,6 +17,8 @@ const SPRING = { type: 'spring', stiffness: 420, damping: 36 } as const;
 export function MobileSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const mounted = useMounted();
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const { rows, searching } = useSearchRows(query, open);
@@ -27,6 +29,65 @@ export function MobileSearch({ open, onClose }: { open: boolean; onClose: () => 
     onClose();
   }, [onClose]);
   useOverlay(open, close);
+
+  // Prevent background/viewport touch-scroll bleed on iOS Safari & Android Chrome (even with keyboard open).
+  useEffect(() => {
+    if (!open) return;
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+
+    let startY = 0;
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 1) {
+        startY = event.touches[0].clientY;
+      }
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return;
+      const body = bodyRef.current;
+      const target = event.target as Node | null;
+
+      // Swiping outside the results list (e.g. header / backdrop) must never scroll the page.
+      if (!body || !target || !body.contains(target)) {
+        event.preventDefault();
+        return;
+      }
+
+      const canScroll = body.scrollHeight > body.clientHeight + 1;
+      if (!canScroll) {
+        event.preventDefault();
+        return;
+      }
+
+      const deltaY = event.touches[0].clientY - startY;
+      const atTop = body.scrollTop <= 0;
+      const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+      if ((atTop && deltaY > 0) || (atBottom && deltaY < 0)) {
+        event.preventDefault();
+      }
+    };
+
+    overlay.addEventListener('touchstart', onTouchStart, { passive: true });
+    overlay.addEventListener('touchmove', onTouchMove, { passive: false });
+
+    const vv = window.visualViewport;
+    const syncViewport = () => {
+      if (!vv || !overlayRef.current) return;
+      overlayRef.current.style.setProperty('--vvh', `${vv.height}px`);
+      overlayRef.current.style.setProperty('--vvt', `${vv.offsetTop}px`);
+    };
+    syncViewport();
+    vv?.addEventListener('resize', syncViewport);
+    vv?.addEventListener('scroll', syncViewport);
+
+    return () => {
+      overlay.removeEventListener('touchstart', onTouchStart);
+      overlay.removeEventListener('touchmove', onTouchMove);
+      vv?.removeEventListener('resize', syncViewport);
+      vv?.removeEventListener('scroll', syncViewport);
+    };
+  }, [open]);
 
   const go = (href: string) => {
     close();
@@ -40,6 +101,7 @@ export function MobileSearch({ open, onClose }: { open: boolean; onClose: () => 
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={overlayRef}
           className={styles.overlay}
           role="dialog"
           aria-modal="true"
@@ -84,7 +146,7 @@ export function MobileSearch({ open, onClose }: { open: boolean; onClose: () => 
             </button>
           </motion.form>
 
-          <div className={styles.body}>
+          <div ref={bodyRef} className={styles.body}>
             <h5>{trimmed ? 'نتایج' : 'پیشنهادهای محبوب'}</h5>
             <ul className={styles.list}>
               {rows.map((row, index) => (

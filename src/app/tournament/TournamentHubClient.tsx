@@ -16,7 +16,7 @@ import type { Game, Paginated, Promo, RankTier, TournamentSummary } from '@/lib/
 import { faNumber, initials, toman } from '@/lib/format';
 import { useApi } from '@/lib/hooks/useApi';
 import { useSpotlight } from '@/lib/hooks/useSpotlight';
-import { CREST_PALETTES, getOrnamentSVGWrapper, getRingSVG, rankFromApi } from '@/utils/ranks';
+import { CREST_PALETTES, RANKS, getOrnamentSVGWrapper, getRingSVG, rankFromApi } from '@/utils/ranks';
 
 import './tournament.css';
 
@@ -396,9 +396,10 @@ export default function TournamentPage({ initialData }: { initialData?: Tourname
             transform: scale(1) !important;
           }
           .score-widget-gh-row {
-            transform: scale(0.75) !important;
+            transform: scale(0.78) !important;
             transform-origin: top center !important;
-            margin-top: 4px !important;
+            margin-top: 2px !important;
+            margin-bottom: -18px !important;
           }
         }
       `}</style>
@@ -411,23 +412,52 @@ export default function TournamentPage({ initialData }: { initialData?: Tourname
         </Link>
       </div>
       <div className="tour-timeline-wrap reveal" style={{ '--d': 4 } as React.CSSProperties}>
+        <div className="tour-ranks-track" aria-hidden="true" />
         <div className="tour-ranks-row">
-          {(ranks.data ?? []).map(rankFromApi).map((rank, i) => (
-            <div key={rank.id} className="tour-rank-card spot spot-track" style={{ '--d': 4 + i } as React.CSSProperties}>
-              <div className="rank-frame-wrap" data-tier={rank.id} style={{ '--tier-glow': rank.glow } as React.CSSProperties}>
-                <span className="rank-frame-glow" aria-hidden="true"></span>
-                <span className="rank-frame-ring">{getRingSVG(rank)}</span>
-                <span className="rank-frame-ornament">{getOrnamentSVGWrapper(rank)}</span>
-                <div className="rank-inner-circle">{faNumber(i + 1)}</div>
-              </div>
-              <div className="rank-name-wrap">
-                <div className="rank-name" style={{ color: rank.from }}>
-                  {rank.name}
+          {(ranks.data && ranks.data.length > 0 ? ranks.data.map(rankFromApi) : RANKS).map((rank, i) => {
+            const uid = `-tour-card-${rank.id}`;
+            return (
+              <Link
+                key={rank.id}
+                href="/guides/ranks"
+                className="tour-rank-card spot spot-track"
+                data-tier={rank.id}
+                style={
+                  {
+                    '--d': 4 + i,
+                    '--rank-from': rank.from,
+                    '--rank-to': rank.to,
+                    '--rank-glow': rank.glow,
+                  } as React.CSSProperties
+                }
+              >
+                <span className="tour-rank-tier-tag">سطح {faNumber(i + 1)}</span>
+                <div className="tour-rank-stage">
+                  <span className="tour-rank-pedestal" aria-hidden="true" />
+                  <div
+                    className="rank-frame-wrap tour-rank-frame"
+                    data-tier={rank.id}
+                    style={{ '--tier-glow': rank.glow, '--rank-from': rank.from } as React.CSSProperties}
+                  >
+                    <span className="rank-frame-glow" aria-hidden="true" />
+                    <span className="rank-frame-ring">{getRingSVG(rank, uid)}</span>
+                    <span className="rank-frame-ornament">{getOrnamentSVGWrapper(rank, uid)}</span>
+                    <div className="rank-inner-circle">{faNumber(i + 1)}</div>
+                  </div>
                 </div>
-                <div className="rank-points">{rank.pts}</div>
-              </div>
-            </div>
-          ))}
+                <div className="rank-name-wrap">
+                  <div className="tour-rank-titles">
+                    <strong className="tour-rank-fa" style={{ color: rank.from }}>
+                      {rank.faName}
+                    </strong>
+                    <span className="rank-name">{rank.name}</span>
+                  </div>
+                  <div className="rank-points">{rank.pts}</div>
+                  <p className="rank-desc">{rank.desc}</p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
 

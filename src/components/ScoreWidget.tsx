@@ -12,9 +12,9 @@ export interface ScoreStats {
 const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 
 const ITEMS = [
-  { key: 'matches', name: 'تعداد بازی‌ها', color: '#7458d6', fg: '#fff' },
-  { key: 'wins', name: 'تعداد بردها', color: '#fff1b8', fg: '#2b1013' },
-  { key: 'losses', name: 'تعداد باخت‌ها', color: '#d9443f', fg: '#fff' },
+  { key: 'matches', name: 'تعداد بازی‌ها', shortLabel: 'بازی‌ها', color: '#7458d6', fg: '#fff' },
+  { key: 'wins', name: 'تعداد بردها', shortLabel: 'بردها', color: '#fff1b8', fg: '#2b1013' },
+  { key: 'losses', name: 'تعداد باخت‌ها', shortLabel: 'باخت‌ها', color: '#d9443f', fg: '#fff' },
 ] as const;
 
 const GLYPHS: Record<(typeof ITEMS)[number]['key'], React.ReactNode> = {
@@ -57,10 +57,12 @@ export function ScoreWidget({ stats }: { stats: ScoreStats | null }) {
   const blobRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hovered, setHovered] = useState<(typeof ITEMS)[number] | null>(null);
+  const [selected, setSelected] = useState<(typeof ITEMS)[number] | null>(null);
 
   const values: ScoreStats = stats ?? { matches: 0, wins: 0, losses: 0, points: 0 };
-  const coreLabel = hovered ? hovered.name : 'مجموع امتیاز';
-  const coreValue = hovered ? values[hovered.key] : values.points;
+  const activeItem = hovered ?? selected;
+  const coreLabel = activeItem ? activeItem.name : 'مجموع امتیاز';
+  const coreValue = activeItem ? values[activeItem.key] : values.points;
 
   // Canvas animation (purely decorative).
   useEffect(() => {
@@ -168,29 +170,54 @@ export function ScoreWidget({ stats }: { stats: ScoreStats | null }) {
       >
         <div className="blob score-widget-blob" ref={blobRef}>
           <canvas ref={canvasRef} aria-hidden="true"></canvas>
-          <div className="core score-widget-core">
+          <div
+            className="core score-widget-core"
+            role={selected ? 'button' : undefined}
+            tabIndex={selected ? 0 : undefined}
+            aria-label={selected ? 'بازگشت به مجموع امتیاز' : undefined}
+            onClick={() => {
+              if (selected) setSelected(null);
+            }}
+            onKeyDown={event => {
+              if (selected && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                setSelected(null);
+              }
+            }}
+          >
             <small>{coreLabel}</small>
             <strong>{fmt(coreValue)}</strong>
           </div>
         </div>
         <div className="gh-row score-widget-gh-row">
-          {ITEMS.map(item => (
-            <button
-              key={item.key}
-              className="gh"
-              style={{ '--c': item.color } as React.CSSProperties}
-              aria-label={item.name}
-              onPointerEnter={() => setHovered(item)}
-              onPointerLeave={() => setHovered(null)}
-              onFocus={() => setHovered(item)}
-              onBlur={() => setHovered(null)}
-            >
-              <span className="ic" style={{ background: item.color, color: item.fg }}>
-                {GLYPHS[item.key]}
-              </span>
-              <span className="gv">{fmt(values[item.key])}</span>
-            </button>
-          ))}
+          {ITEMS.map(item => {
+            const isActive = activeItem?.key === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className={`gh ${isActive ? 'is-active' : ''}`}
+                style={{ '--c': item.color } as React.CSSProperties}
+                aria-label={`${item.name}: ${fmt(values[item.key])}`}
+                aria-pressed={selected?.key === item.key}
+                onPointerEnter={event => {
+                  if (event.pointerType === 'mouse') setHovered(item);
+                }}
+                onPointerLeave={event => {
+                  if (event.pointerType === 'mouse') setHovered(null);
+                }}
+                onClick={() => {
+                  setSelected(prev => (prev?.key === item.key ? null : item));
+                }}
+              >
+                <span className="ic" style={{ background: item.color, color: item.fg }}>
+                  {GLYPHS[item.key]}
+                </span>
+                <span className="gv">{fmt(values[item.key])}</span>
+                <span className="gl">{item.shortLabel}</span>
+              </button>
+            );
+          })}
         </div>
       </article>
     </div>

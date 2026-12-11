@@ -4232,32 +4232,60 @@
   position: relative;
   direction: rtl;
   text-decoration: none;
-  border-radius: 20px;
-  padding: 16px 12px 14px;
+  border-radius: 22px;
+  padding: 18px 13px 16px;
+  overflow: hidden;
   background:
-    radial-gradient(180px 110px at 50% 0%, var(--rank-glow, rgba(255, 255, 255, 0.12)), transparent 72%),
-    rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+    radial-gradient(185px 125px at 50% 18%, var(--rank-glow, rgba(255, 255, 255, 0.14)), transparent 74%),
+    linear-gradient(175deg, rgba(28, 10, 17, 0.85) 0%, rgba(14, 5, 9, 0.94) 100%);
+  border: 1px solid color-mix(in srgb, var(--rank-from, #fff) 24%, rgba(255, 255, 255, 0.08));
+  box-shadow:
+    0 18px 34px -14px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 color-mix(in srgb, var(--rank-from, #fff) 32%, rgba(255, 255, 255, 0.1));
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  gap: 9px;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.rankTierCard::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 22%;
+  right: 22%;
+  height: 2.5px;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(90deg, transparent, var(--rank-from, #fff), transparent);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.rankTierCard[data-tier='titan'] {
+  border-color: rgba(255, 85, 69, 0.42);
+  box-shadow:
+    0 20px 40px -12px rgba(226, 40, 32, 0.32),
+    inset 0 1px 0 rgba(255, 160, 145, 0.36);
 }
 
 .rankTierCardCompact {
-  padding: 14px 10px 12px;
-  gap: 6px;
+  padding: 16px 11px 14px;
+  gap: 7px;
 }
 
 .rankTierCard:hover {
-  transform: translateY(-3px);
-  border-color: var(--rank-from, rgba(255, 255, 255, 0.28));
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--rank-from, #fff) 60%, rgba(255, 255, 255, 0.3));
+  box-shadow:
+    0 24px 44px -14px rgba(0, 0, 0, 0.75),
+    0 0 26px -8px var(--rank-glow, rgba(255, 255, 255, 0.2));
 }
 
 .rankVisualStage {
-  padding: 10px 0 2px;
+  min-height: 92px;
+  padding: 14px 0 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4265,6 +4293,7 @@
 
 .rankFrameBox {
   margin: 0 auto;
+  transform: scale(1.08);
 }
 
 .rankTierIdentity {

@@ -3,18 +3,38 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 let locks = 0;
+let savedScrollY = 0;
+let savedPathname = '';
 
-/** While `active`: lock page scroll (nesting-safe) and close on Escape. */
+/** While `active`: lock page scroll (nesting-safe, iOS/Android touch-safe) and close on Escape. */
 export function useOverlay(active: boolean, onClose: () => void) {
   useEffect(() => {
     if (!active) return;
-    locks += 1;
-    if (typeof document !== 'undefined') {
+    if (typeof document !== 'undefined' && locks === 0) {
+      savedScrollY = window.scrollY;
+      savedPathname = window.location.pathname;
+      const scrollbarGap = window.innerWidth - document.documentElement.clientWidth;
+
       document.body.setAttribute('data-overlay-open', 'true');
       window.dispatchEvent(new CustomEvent('titan:overlay-change', { detail: { open: true } }));
-      const { style } = document.documentElement;
-      style.overflow = 'hidden';
+
+      const htmlStyle = document.documentElement.style;
+      const bodyStyle = document.body.style;
+      htmlStyle.overflow = 'hidden';
+      htmlStyle.overscrollBehavior = 'none';
+      bodyStyle.overflow = 'hidden';
+      bodyStyle.overscrollBehavior = 'none';
+      bodyStyle.position = 'fixed';
+      bodyStyle.top = `-${savedScrollY}px`;
+      bodyStyle.left = '0';
+      bodyStyle.right = '0';
+      bodyStyle.width = '100%';
+      if (scrollbarGap > 0) {
+        bodyStyle.paddingRight = `${scrollbarGap}px`;
+      }
     }
+    locks += 1;
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
@@ -24,9 +44,25 @@ export function useOverlay(active: boolean, onClose: () => void) {
       if (locks <= 0) {
         locks = 0;
         if (typeof document !== 'undefined') {
-          document.documentElement.style.overflow = '';
+          const htmlStyle = document.documentElement.style;
+          const bodyStyle = document.body.style;
+          htmlStyle.overflow = '';
+          htmlStyle.overscrollBehavior = '';
+          bodyStyle.overflow = '';
+          bodyStyle.overscrollBehavior = '';
+          bodyStyle.position = '';
+          bodyStyle.top = '';
+          bodyStyle.left = '';
+          bodyStyle.right = '';
+          bodyStyle.width = '';
+          bodyStyle.paddingRight = '';
+
           document.body.removeAttribute('data-overlay-open');
           window.dispatchEvent(new CustomEvent('titan:overlay-change', { detail: { open: false } }));
+
+          if (window.location.pathname === savedPathname) {
+            window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
+          }
         }
       }
       window.removeEventListener('keydown', onKey);

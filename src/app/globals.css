@@ -1712,44 +1712,73 @@ html[dir="rtl"] .hero-char {
 }
 
 .gh-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
   width: 100%;
-  padding: 0 4px
+  padding: 0 2px;
 }
 
 .gh {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 18px;
+  border: 1px solid transparent;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  transition: transform .35s var(--spring)
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .35s var(--spring), background .25s, border-color .25s;
 }
 
 .gh .ic {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   box-shadow: 0 12px 24px -10px var(--c);
-  transition: box-shadow .3s
+  transition: box-shadow .3s, transform .3s var(--spring);
 }
 
 .gh .ic svg {
-  width: 24px;
-  height: 24px
+  width: 23px;
+  height: 23px
 }
 
-.gh:hover {
-  transform: translateY(-6px)
+@media (hover: hover) and (pointer: fine) {
+  .gh:hover {
+    transform: translateY(-5px);
+  }
+
+  .gh:hover .ic {
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, .08), 0 16px 30px -8px var(--c);
+  }
+
+  .gh:hover .gl {
+    color: #fff;
+  }
 }
 
-.gh:hover .ic {
-  box-shadow: 0 0 0 5px rgba(255, 255, 255, .08), 0 16px 30px -8px var(--c)
+.gh.is-active {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, .06);
+  border-color: color-mix(in srgb, var(--c) 55%, rgba(255, 255, 255, .14));
+}
+
+.gh.is-active .ic {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 38%, rgba(255, 255, 255, .12)), 0 16px 30px -8px var(--c);
+}
+
+.gh.is-active .gl {
+  color: #fff;
+}
+
+.gh:active {
+  transform: scale(.96);
 }
 
 .gh.bump .gv {
@@ -1764,7 +1793,18 @@ html[dir="rtl"] .hero-char {
 }
 
 .gv {
-  display: block
+  display: block;
+  line-height: 1.15;
+}
+
+.gl {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color .2s;
 }
 
 /* ---------- Right rail ---------- */
@@ -2566,11 +2606,12 @@ html[dir="rtl"] .hero-live {
 
 .rank-frame-glow {
   position: absolute;
-  inset: 6px;
+  inset: 3px;
   border-radius: 50%;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(circle, var(--tier-glow), transparent 72%);
+  background: radial-gradient(circle, var(--tier-glow), transparent 70%);
+  filter: blur(2px);
   animation: frameGlow 2.8s ease-in-out infinite;
 }
 
@@ -2578,21 +2619,22 @@ html[dir="rtl"] .hero-live {
 
   0%,
   100% {
-    opacity: .5;
+    opacity: .55;
     transform: scale(1)
   }
 
   50% {
     opacity: 1;
-    transform: scale(1.12)
+    transform: scale(1.15)
   }
 }
 
 .rank-frame-ring {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .48));
 }
 
 .rank-frame-ring svg {
@@ -2603,12 +2645,12 @@ html[dir="rtl"] .hero-live {
 
 .rank-frame-sweep {
   transform-origin: 50% 50%;
-  animation: frameSpin 6s linear infinite;
+  animation: frameSpin 6.5s linear infinite;
 }
 
 .rank-frame-sweep2 {
   transform-origin: 50% 50%;
-  animation: frameSpin 4.5s linear infinite reverse;
+  animation: frameSpin 4.8s linear infinite reverse;
 }
 
 @keyframes frameSpin {
@@ -2645,18 +2687,18 @@ html[dir="rtl"] .hero-live {
 
   50% {
     opacity: 1;
-    transform: scale(1.15)
+    transform: scale(1.18)
   }
 }
 
 .rank-frame-ornament {
   position: absolute;
   left: 50%;
-  top: -2px;
-  transform: translate(-50%, -58%);
-  z-index: 3;
+  top: 3px;
+  transform: translate(-50%, -62%);
+  z-index: 4;
   pointer-events: none;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .45));
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .58));
   animation: ornBob 3.6s ease-in-out infinite;
 }
 
@@ -2668,30 +2710,31 @@ html[dir="rtl"] .hero-live {
 
   0%,
   100% {
-    transform: translate(-50%, -58%)
+    transform: translate(-50%, -62%)
   }
 
   50% {
-    transform: translate(-50%, -64%)
+    transform: translate(-50%, -68%)
   }
 }
 
 .rank-frame-wrap[data-tier="titan"] .rank-frame-ornament svg {
-  transform: scale(1.9);
-  transform-origin: 50% 88%;
+  transform: scale(1.24);
+  transform-origin: 50% 86%;
 }
 
 .rank-frame-wrap[data-tier="titan"] .rank-frame-glow {
-  animation-duration: 1.5s;
-  inset: 0;
+  animation-duration: 1.6s;
+  inset: -3px;
+  filter: blur(4px);
 }
 
 .rank-frame-wrap[data-tier="titan"] .rank-frame-sweep {
-  animation-duration: 3s;
+  animation-duration: 3.2s;
 }
 
 .rank-frame-wrap[data-tier="titan"] .rank-frame-sweep2 {
-  animation-duration: 2.2s;
+  animation-duration: 2.3s;
 }
 
 .rank-eye-blink {
@@ -2738,14 +2781,19 @@ html[dir="rtl"] .hero-live {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.4);
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+  background:
+    radial-gradient(circle at 35% 26%, color-mix(in srgb, var(--rank-from, #fff) 28%, #2e0f17), #120408 78%);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.82),
+    inset 0 0 0 1px color-mix(in srgb, var(--rank-from, #fff) 24%, transparent);
   position: relative;
   z-index: 2;
   display: grid;
   place-items: center;
-  font-size: 20px;
-  color: rgba(255, 255, 255, 0.2);
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--rank-from, rgba(255, 255, 255, 0.85));
+  text-shadow: 0 2px 10px var(--tier-glow, rgba(0, 0, 0, 0.6));
 }
 
 .rank-name-wrap {
@@ -3453,16 +3501,49 @@ html[dir="rtl"] .hero-live {
 
   .stat {
     height: auto;
-    padding: 16px;
+    padding: 18px 14px 16px;
+    gap: 16px;
   }
 
   .blob {
-    width: 140px;
-    height: 140px;
+    width: 154px;
+    height: 154px;
   }
 
   .core strong {
-    font-size: 28px;
+    font-size: 24px;
+  }
+
+  .gh-row {
+    gap: 8px;
+    padding: 0;
+  }
+
+  .gh {
+    padding: 10px 6px 9px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.035);
+    border-color: rgba(255, 255, 255, 0.07);
+    gap: 5px;
+  }
+
+  .gh .ic {
+    width: 42px;
+    height: 42px;
+  }
+
+  .gh .ic svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .gh .gv {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .gh .gl {
+    font-size: 11px;
   }
 }
 

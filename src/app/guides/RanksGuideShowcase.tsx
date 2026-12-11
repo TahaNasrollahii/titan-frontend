@@ -137,14 +137,14 @@ export function RanksGuideShowcase({ variant = 'hub' }: { variant?: 'hub' | 'art
                 <div
                   className={`rank-frame-wrap ${styles.rankFrameBox}`}
                   data-tier={rank.id}
-                  style={{ '--tier-glow': rank.glow } as CSSProperties}
+                  style={{ '--tier-glow': rank.glow, '--rank-from': rank.from } as CSSProperties}
                 >
                   <span className="rank-frame-glow" aria-hidden="true" />
                   <span className="rank-frame-ring" aria-hidden="true">
-                    {getRingSVG(rank, `guide-${variant}-${rank.id}`)}
+                    {getRingSVG(rank, `-guide-${variant}-${rank.id}`)}
                   </span>
                   <span className="rank-frame-ornament" aria-hidden="true">
-                    {getOrnamentSVGWrapper(rank, `guide-${variant}-${rank.id}`)}
+                    {getOrnamentSVGWrapper(rank, `-guide-${variant}-${rank.id}`)}
                   </span>
                   <div className="rank-inner-circle">{faNumber(index + 1)}</div>
                 </div>

@@ -519,9 +519,9 @@ const HomeScene = memo(function HomeScene({ data, user }: { data: Home; user?: a
       };
 
       const HRS = [
-        { k: 'games', name: 'تعداد بازی‌ها', v: window.__TITAN_DATA.stats?.matches ?? 0, c: '#7458d6', fg: '#fff', bpm: 110 },
-        { k: 'wins', name: 'تعداد بردها', v: window.__TITAN_DATA.stats?.wins ?? 0, c: '#fff1b8', fg: '#2b1013', bpm: 128 },
-        { k: 'losses', name: 'تعداد باخت‌ها', v: window.__TITAN_DATA.stats?.losses ?? 0, c: '#d9443f', fg: '#fff', bpm: 92 }
+        { k: 'games', name: 'تعداد بازی‌ها', short: 'بازی‌ها', v: window.__TITAN_DATA.stats?.matches ?? 0, c: '#7458d6', fg: '#fff', bpm: 110 },
+        { k: 'wins', name: 'تعداد بردها', short: 'بردها', v: window.__TITAN_DATA.stats?.wins ?? 0, c: '#fff1b8', fg: '#2b1013', bpm: 128 },
+        { k: 'losses', name: 'تعداد باخت‌ها', short: 'باخت‌ها', v: window.__TITAN_DATA.stats?.losses ?? 0, c: '#d9443f', fg: '#fff', bpm: 92 }
       ];
       const GLYPH = {
         games: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9A4.5 4.5 0 0 1 21 11.5v1a4.5 4.5 0 0 1-4.5 4.5h-1.2l-1.8-2h-3l-1.8 2H7.5A4.5 4.5 0 0 1 3 12.5v-1A4.5 4.5 0 0 1 7.5 7z"/><path d="M8 10v3M6.5 11.5h3"/><circle cx="15.6" cy="10.8" r=".6"/><circle cx="17.6" cy="12.6" r=".6"/></svg>',
@@ -1026,18 +1026,51 @@ const HomeScene = memo(function HomeScene({ data, user }: { data: Home; user?: a
       sizeCanvas();
       if (reduce) { simulateBands(1.3, .016); drawBlob(0); } else requestAnimationFrame(blobLoop);
 
+      let pinned = -1;
       ghRow.innerHTML = HRS.map((h, i) => `
-  <button class="gh" data-i="${i}" style="--c:${h.c}" aria-label="${esc(h.name)}">
+  <button type="button" class="gh" data-i="${i}" style="--c:${h.c}" aria-label="${esc(h.name)}: ${fmt(h.v)}" aria-pressed="false">
     <span class="ic" style="background:${h.c};color:${h.fg}">${GLYPH[h.k]}</span>
     <span class="gv" id="gv${i}">${fmt(h.v)}</span>
+    <span class="gl">${esc(h.short)}</span>
   </button>`).join('');
-      $$('.gh', ghRow).forEach(b => {
+      const ghBtns = $$('.gh', ghRow);
+      function syncActiveStat(activeIdx) {
+        ghBtns.forEach((btn, idx) => {
+          btn.classList.toggle('is-active', idx === activeIdx);
+          btn.setAttribute('aria-pressed', idx === pinned ? 'true' : 'false');
+        });
+        if (activeIdx >= 0 && HRS[activeIdx]) {
+          hovering = activeIdx;
+          bpmTarget = HRS[activeIdx].bpm;
+          setCore(HRS[activeIdx].name, HRS[activeIdx].v, 550);
+        } else {
+          hovering = -1;
+          bpmTarget = BASE_BPM;
+          setCore('مجموع امتیاز', total, 550);
+        }
+      }
+      ghBtns.forEach(b => {
         const i = +b.dataset.i;
-        const on = () => { hovering = i; bpmTarget = HRS[i].bpm; setCore(HRS[i].name, HRS[i].v, 550); };
-        const off = () => { hovering = -1; bpmTarget = BASE_BPM; setCore('مجموع امتیاز', total, 550); };
-        b.addEventListener('pointerenter', on); b.addEventListener('pointerleave', off);
-        b.addEventListener('focus', on); b.addEventListener('blur', off);
+        b.addEventListener('pointerenter', e => {
+          if (e.pointerType === 'mouse') syncActiveStat(i);
+        });
+        b.addEventListener('pointerleave', e => {
+          if (e.pointerType === 'mouse') syncActiveStat(pinned);
+        });
+        b.addEventListener('click', () => {
+          pinned = pinned === i ? -1 : i;
+          syncActiveStat(pinned);
+        });
       });
+      const coreBox = $('.core', blobEl);
+      if (coreBox) {
+        coreBox.addEventListener('click', () => {
+          if (pinned !== -1) {
+            pinned = -1;
+            syncActiveStat(-1);
+          }
+        });
+      }
       setCore('مجموع امتیاز', total, 900);
 
       /* =====================================================
