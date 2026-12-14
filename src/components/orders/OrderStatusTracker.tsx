@@ -6,6 +6,7 @@ import React from 'react';
 import { Icon } from '@/components/Icons';
 import type { Order } from '@/lib/api/types';
 import { jalaliDateTime, ORDER_STATUS_LABELS, toman } from '@/lib/format';
+import { ORDER_STATUS_VISUALS } from '@/lib/orderStickers';
 
 import styles from './OrderStatusTracker.module.css';
 
@@ -16,8 +17,8 @@ interface OrderStatusTrackerProps {
 
 export function OrderStatusTracker({ order, compact = false }: OrderStatusTrackerProps) {
   const { status } = order;
+  const visual = ORDER_STATUS_VISUALS[status] ?? ORDER_STATUS_VISUALS.pending_payment;
   const isCancelled = status === 'cancelled' || status === 'refunded';
-  const isFailed = status === 'failed';
 
   // Step 1: تایید سفارش (Order Confirmed / Paid)
   const isStep1Done = status === 'paid' || status === 'processing' || status === 'completed';
@@ -30,7 +31,6 @@ export function OrderStatusTracker({ order, compact = false }: OrderStatusTracke
   // Step 3: انجام شده (Completed)
   const isStep3Done = status === 'completed';
 
-  // Header status description
   const getStatusDesc = () => {
     switch (status) {
       case 'pending_payment':
@@ -51,45 +51,52 @@ export function OrderStatusTracker({ order, compact = false }: OrderStatusTracke
   };
 
   return (
-    <div className={`${styles.trackerCard} ${compact ? styles.trackerCardCompact : ''}`}>
-      <div className={styles.glowAmbient} />
+    <div
+      className={`${styles.trackerCard} ${compact ? styles.trackerCardCompact : ''}`}
+      style={{ '--sticker-glow': visual.glow } as React.CSSProperties}
+    >
+      <div
+        className={styles.glowAmbient}
+        style={{ background: `radial-gradient(circle, ${visual.glow} 0%, transparent 70%)` }}
+      />
 
-      {/* Header */}
+      {/* Header with Status Sticker */}
       <div className={`${styles.headerRow} ${compact ? styles.headerRowCompact : ''}`}>
-        <div className={styles.headerLeft}>
-          <h4 className={`${styles.headerTitle} ${compact ? styles.headerTitleCompact : ''}`}>
-            <Icon name="sliders" style={{ color: 'var(--red, #e2453f)' }} />
-            <span>وضعیت سفارش</span>
-          </h4>
-          <span
-            style={{
-              fontSize: compact ? '11px' : '12px',
-              padding: compact ? '2px 8px' : '4px 10px',
-              borderRadius: '8px',
-              fontWeight: 700,
-              background:
-                status === 'completed'
-                  ? 'rgba(16, 185, 129, 0.2)'
-                  : status === 'processing' || status === 'paid'
-                  ? 'rgba(245, 158, 11, 0.2)'
-                  : isCancelled || isFailed
-                  ? 'rgba(239, 68, 68, 0.2)'
-                  : 'rgba(148, 163, 184, 0.2)',
-              color:
-                status === 'completed'
-                  ? '#34d399'
-                  : status === 'processing' || status === 'paid'
-                  ? '#fbbf24'
-                  : isCancelled || isFailed
-                  ? '#f87171'
-                  : '#cbd5e1',
-              border: '1px solid currentColor',
-            }}
-          >
-            {ORDER_STATUS_LABELS[status] || status}
-          </span>
+        <div className={styles.headerMain}>
+          <div className={`${styles.stickerBadge} ${compact ? styles.stickerBadgeCompact : ''}`}>
+            <img
+              src={visual.stickerSrc}
+              alt={ORDER_STATUS_LABELS[status] || status}
+              className={styles.stickerImg}
+            />
+          </div>
+
+          <div className={styles.headerTextCol}>
+            <div className={styles.headerLeft}>
+              <h4 className={`${styles.headerTitle} ${compact ? styles.headerTitleCompact : ''}`}>
+                <span>وضعیت سفارش</span>
+              </h4>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: compact ? '11px' : '12px',
+                  padding: compact ? '3px 9px' : '4px 11px',
+                  borderRadius: '9px',
+                  fontWeight: 700,
+                  background: visual.badgeBg,
+                  color: visual.tone,
+                  border: '1px solid currentColor',
+                }}
+              >
+                <img src={visual.claySrc} alt="" style={{ width: '15px', height: '15px', objectFit: 'contain' }} />
+                <span>{ORDER_STATUS_LABELS[status] || status}</span>
+              </span>
+            </div>
+            <p className={styles.statusDesc}>{getStatusDesc()}</p>
+          </div>
         </div>
-        <p className={styles.statusDesc}>{getStatusDesc()}</p>
       </div>
 
       {/* Cancelled or Refunded Banner */}
@@ -97,10 +104,14 @@ export function OrderStatusTracker({ order, compact = false }: OrderStatusTracke
         <div className={`${styles.cancelledCard} ${compact ? styles.cancelledCardCompact : ''}`}>
           <div className={styles.cancelledInfo}>
             <div className={styles.cancelledIcon}>
-              <Icon name="x" />
+              <img
+                src={visual.claySrc}
+                alt=""
+                style={{ width: '26px', height: '26px', objectFit: 'contain' }}
+              />
             </div>
             <div className={styles.cancelledText}>
-              <h4>سفارش لغو شده</h4>
+              <h4>{status === 'refunded' ? 'وجه سفارش به کیف پول بازگشت داده شد' : 'سفارش لغو شده'}</h4>
               <p>
                 {order.total > 0 ? (
                   <>

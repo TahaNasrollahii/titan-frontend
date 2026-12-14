@@ -3,14 +3,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import { Icon } from '@/components/Icons';
 import { OrderStatusTracker } from '@/components/orders/OrderStatusTracker';
 import { Loading } from '@/components/ui/State';
 import { ordersApi } from '@/lib/api/endpoints';
 import { faNumber, jalaliDateTime, ORDER_STATUS_LABELS, toman } from '@/lib/format';
+import { getCategoryConfig } from '@/lib/gameAccounts';
 import { useApi } from '@/lib/hooks/useApi';
+import { ORDER_STATUS_VISUALS } from '@/lib/orderStickers';
 
 import styles from '../../page.module.css';
 import { orderBadgeClass } from '../../_tabs/shared';
@@ -67,8 +69,16 @@ export default function OrderDetailsPage() {
               </button>
               <h3 style={{ margin: 0, fontSize: '18px' }}>جزئیات سفارش #{order.number}</h3>
             </div>
-            <span className={`${styles.badge} ${orderBadgeClass(order.status)}`} style={{ fontSize: '12px', padding: '6px 12px' }}>
-              {ORDER_STATUS_LABELS[order.status]}
+            <span
+              className={`${styles.badge} ${orderBadgeClass(order.status)}`}
+              style={{ fontSize: '12px', padding: '6px 12px', gap: '6px' }}
+            >
+              <img
+                src={(ORDER_STATUS_VISUALS[order.status] ?? ORDER_STATUS_VISUALS.pending_payment).claySrc}
+                alt=""
+                style={{ width: '16px', height: '16px', objectFit: 'contain' }}
+              />
+              <span>{ORDER_STATUS_LABELS[order.status]}</span>
             </span>
           </div>
 
@@ -83,7 +93,10 @@ export default function OrderDetailsPage() {
             </div>
             {order.gameAccountUsername && (
               <div className={styles.statCard} style={{ cursor: 'auto', transform: 'none' }}>
-                <span className={styles.statLabel}>اکانت بازی متصل</span>
+                <span className={styles.statLabel}>
+                  اکانت بازی متصل
+                  {order.gameAccountCategory ? ` (${getCategoryConfig(order.gameAccountCategory).shortLabel})` : ''}
+                </span>
                 <span className={styles.statValue} style={{ fontSize: '15px' }}>
                   {order.gameAccountTitle} <span style={{ color: 'var(--muted)' }}>({order.gameAccountUsername})</span>
                 </span>

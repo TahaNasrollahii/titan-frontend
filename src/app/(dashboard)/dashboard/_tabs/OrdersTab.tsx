@@ -12,7 +12,9 @@ import { errorMessage } from '@/lib/api/client';
 import { ordersApi } from '@/lib/api/endpoints';
 import type { Order } from '@/lib/api/types';
 import { faNumber, ORDER_STATUS_LABELS, timeAgo, toman } from '@/lib/format';
+import { getCategoryConfig } from '@/lib/gameAccounts';
 import { useApi } from '@/lib/hooks/useApi';
+import { ORDER_STATUS_VISUALS } from '@/lib/orderStickers';
 
 import styles from '../page.module.css';
 import { orderBadgeClass } from './shared';
@@ -57,6 +59,7 @@ function OrderDetails({ order }: { order: Order }) {
           <div className={styles.summaryRow}>
             <span className={styles.summaryLabel}>اکانت بازی:</span>
             <span className={styles.summaryValue}>
+              {order.gameAccountCategory ? `${getCategoryConfig(order.gameAccountCategory).shortLabel} · ` : ''}
               {order.gameAccountTitle} <span className={styles.usernameHighlight}>({order.gameAccountUsername})</span>
             </span>
           </div>
@@ -149,7 +152,14 @@ export function OrdersTab() {
                   لغو
                 </button>
               )}
-              <span className={`${styles.badge} ${orderBadgeClass(order.status)}`}>{ORDER_STATUS_LABELS[order.status]}</span>
+              <span className={`${styles.badge} ${orderBadgeClass(order.status)}`} style={{ gap: '6px' }}>
+                <img
+                  src={(ORDER_STATUS_VISUALS[order.status] ?? ORDER_STATUS_VISUALS.pending_payment).claySrc}
+                  alt=""
+                  style={{ width: '15px', height: '15px', objectFit: 'contain' }}
+                />
+                <span>{ORDER_STATUS_LABELS[order.status]}</span>
+              </span>
             </div>
           </div>
           {expanded === order.number && <OrderDetails order={order} />}

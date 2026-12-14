@@ -53,6 +53,8 @@ export interface CartLine {
   lineTotal: number;
   requiresGameAccount: boolean;
   credentialType: CredentialType;
+  game?: string | null;
+  platforms?: string[];
 }
 
 export interface CartView {
@@ -89,6 +91,7 @@ const lineKey = (slug: string, variantId: number | null) => `${slug}:${variantId
 function resolveLineCredentialType(slug: string, explicit?: CredentialType): CredentialType {
   if (explicit) return explicit;
   if (slug.startsWith('clash-of-clans')) return 'supercell_id';
+  if (slug.startsWith('pubg')) return 'player_id';
   return 'email_password';
 }
 
@@ -118,6 +121,8 @@ function viewFromServer(cart: Cart): CartView {
     lineTotal: item.lineTotal,
     requiresGameAccount: item.product.requiresGameAccount,
     credentialType: resolveLineCredentialType(item.product.slug, item.product.credentialType),
+    game: item.product.game ?? null,
+    platforms: item.product.platforms ?? [],
   }));
   return {
     lines,

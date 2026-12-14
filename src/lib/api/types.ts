@@ -92,11 +92,25 @@ export interface OtpRequestResponse {
   resendIn: number;
 }
 
+export type GameAccountCategory =
+  | 'epic_games'
+  | 'psn'
+  | 'xbox'
+  | 'activision'
+  | 'riot_games'
+  | 'supercell'
+  | 'player_id'
+  | 'other';
+
 export interface GameAccount {
   id: number;
+  category?: GameAccountCategory;
+  categoryDisplay?: string;
   title: string;
   username: string;
   hasPassword: boolean;
+  hasBackupCode?: boolean;
+  twoFactorDisabled?: boolean;
   game: string | null;
   createdAt: string;
 }
@@ -260,6 +274,8 @@ export interface CartItem {
     deliveryType: DeliveryType;
     requiresGameAccount: boolean;
     credentialType?: CredentialType;
+    game?: string | null;
+    platforms?: string[];
     inStock: boolean;
   };
   variant: { id: number; label: string } | null;
@@ -311,6 +327,7 @@ export interface Order {
   subtotal: number;
   discount: number;
   total: number;
+  gameAccountCategory?: GameAccountCategory | '';
   gameAccountTitle: string;
   gameAccountUsername: string;
   items: OrderItem[];

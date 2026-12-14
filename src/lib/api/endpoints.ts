@@ -20,6 +20,7 @@ import type {
   FriendRequest,
   Game,
   GameAccount,
+  GameAccountCategory,
   Home,
   LoginResponse,
   Me,
@@ -101,11 +102,23 @@ export const meApi = {
   declineFriend: (id: number) => api<FriendRequest>(`me/friend-requests/${id}/decline/`, { method: 'POST' }),
 };
 
+export interface GameAccountInput {
+  category?: GameAccountCategory;
+  title: string;
+  username: string;
+  password?: string;
+  backupCode?: string;
+  clearBackupCode?: boolean;
+  twoFactorDisabled?: boolean;
+  game?: string | null;
+  credentialType?: string;
+}
+
 export const gameAccountsApi = {
   list: () => api<GameAccount[]>('me/game-accounts/'),
-  create: (data: { title: string; username: string; password?: string; game?: string | null; credentialType?: string }) =>
+  create: (data: GameAccountInput) =>
     api<GameAccount>('me/game-accounts/', { method: 'POST', body: data }),
-  update: (id: number, data: { title?: string; username?: string; password?: string; game?: string | null; credentialType?: string }) =>
+  update: (id: number, data: Partial<GameAccountInput>) =>
     api<GameAccount>(`me/game-accounts/${id}/`, { method: 'PATCH', body: data }),
   remove: (id: number) => api<void>(`me/game-accounts/${id}/`, { method: 'DELETE' }),
 };
@@ -188,8 +201,15 @@ export const cartApi = {
 };
 
 export const ordersApi = {
-  checkout: (paymentMethod: PaymentMethod, gameAccount?: number | null) =>
-    api<CheckoutResponse>('orders/checkout/', { method: 'POST', body: { paymentMethod, gameAccount } }),
+  checkout: (paymentMethod: PaymentMethod, gameAccount?: number | null, backupCode?: string) =>
+    api<CheckoutResponse>('orders/checkout/', {
+      method: 'POST',
+      body: {
+        paymentMethod,
+        gameAccount,
+        ...(backupCode && backupCode.trim() ? { backupCode: backupCode.trim() } : {}),
+      },
+    }),
   list: () => api<Paginated<Order>>('me/orders/', { query: { page_size: 50 } }),
   get: (number: string) => api<Order>(`me/orders/${number}/`),
   cancel: (number: string) => api<Order>(`me/orders/${number}/cancel/`, { method: 'POST' }),

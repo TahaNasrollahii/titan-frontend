@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import React, { Suspense, useEffect } from 'react';
 
-import { Icon } from '@/components/Icons';
 import { Loading } from '@/components/ui/State';
 import { useAppContext } from '@/context/AppContext';
 import { useAuth } from '@/context/AuthContext';
@@ -56,8 +55,14 @@ function PaymentResult() {
   return (
     <div className="checkout-page reveal" style={{ '--d': 1 } as React.CSSProperties}>
       <div className="checkout-empty">
-        <Icon name={success ? 'check' : 'x'} />
-        <h2>{success ? 'پرداخت با موفقیت انجام شد' : 'پرداخت انجام نشد'}</h2>
+        <div className="result-sticker-wrap">
+          <img
+            src={success ? '/stickers/order-confirmed.webp' : '/stickers/order-cancelled.webp'}
+            alt={success ? 'سفارش تایید شد' : 'پرداخت ناموفق'}
+            className="result-sticker-img"
+          />
+        </div>
+        <h2>{success ? 'سفارش شما تایید شد!' : 'پرداخت انجام نشد'}</h2>
         <p style={{ color: 'var(--muted)', lineHeight: 2, textAlign: 'center' }}>
           {success
             ? 'سفارش شما ثبت شد و جزئیات آن در پنل کاربری در دسترس است.'

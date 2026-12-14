@@ -11,6 +11,7 @@ import { meApi, notificationsApi } from '@/lib/api/endpoints';
 import type { Notification } from '@/lib/api/types';
 import { timeAgo } from '@/lib/format';
 import { useApi } from '@/lib/hooks/useApi';
+import { notificationOrderClayIcon } from '@/lib/orderStickers';
 
 import styles from '../page.module.css';
 
@@ -160,7 +161,15 @@ export function NotificationsTab() {
           >
             <div className={styles.listItemInfo}>
               <div className={styles.itemIcon} style={{ background: 'rgba(165, 198, 255, 0.1)' }}>
-                <img src={KIND_ICONS[notification.kind]} alt="" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+                <img
+                  src={
+                    (notification.kind === 'order' &&
+                      notificationOrderClayIcon(notification.data?.order_status ?? notification.data?.orderStatus)) ||
+                    KIND_ICONS[notification.kind]
+                  }
+                  alt=""
+                  style={{ width: '28px', height: '28px', objectFit: 'contain' }}
+                />
               </div>
               <div className={styles.itemDetails}>
                 <h4>{notification.title}</h4>
